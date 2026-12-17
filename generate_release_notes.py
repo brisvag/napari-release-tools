@@ -103,7 +103,14 @@ LOCAL_DIR = Path(__file__).parent
 
 # repos in the napari org included in the release notes
 MAIN_REPO = 'napari'
-RELEASE_REPOS = (MAIN_REPO, 'docs', 'napari-resources')
+RELEASE_REPOS = (
+    MAIN_REPO,
+    'docs',
+    'packaging',
+    'npe2',
+    'bermuda',
+    'napari-resources',
+)
 OTHER_SECTION = 'Other Pull Requests'
 AUTOMATED_SECTION = 'Automated'
 
