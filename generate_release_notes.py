@@ -223,10 +223,9 @@ highlights: dict[str, dict[PRInfo, dict[str, str]]] = {
     'Deprecations': {},
     'Build Tools': {},
     'Documentation': {},
-    'Automated': {},
+    OTHER_SECTION: {},
+    AUTOMATED_SECTION: {},
 }
-
-other_pull_requests: dict[PRInfo, dict[str, str]] = {}
 
 label_to_section = {
     'bug': 'Bug Fixes',
@@ -412,10 +411,6 @@ for repo_name, pulls in pulls_by_repo.items():
         )
 
 check_milestones()
-
-
-# add Other PRs to the ordered dict to make doc generation easier.
-highlights['Other Pull Requests'] = other_pull_requests
 
 
 # remove these bots.
