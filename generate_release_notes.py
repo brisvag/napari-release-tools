@@ -105,6 +105,7 @@ LOCAL_DIR = Path(__file__).parent
 MAIN_REPO = 'napari'
 RELEASE_REPOS = (MAIN_REPO, 'docs', 'napari-resources')
 OTHER_SECTION = 'Other Pull Requests'
+AUTOMATED_SECTION = 'Automated'
 
 PR_REGEXP = re.compile(r'(?P<user>[\w-]+)/(?P<repo>[\w-]+)#(?P<pr>\d+)')
 
@@ -222,6 +223,7 @@ highlights: dict[str, dict[PRInfo, dict[str, str]]] = {
     'Deprecations': {},
     'Build Tools': {},
     'Documentation': {},
+    'Automated': {},
 }
 
 other_pull_requests: dict[PRInfo, dict[str, str]] = {}
@@ -291,6 +293,13 @@ def parse_pull(repo_name: str, pull: PullRequest) -> None:
     )
 
     if _check_if_closed_but_not_merged(pull):
+        return
+
+    if pull.user is None or pull.user.login in BOT_LIST:
+        # pull requests opened by bots are hidden in a collapsed section.
+        highlights[AUTOMATED_SECTION][
+            PRInfo(user=GH_USER, repo=repo_name, pr=pull.number)
+        ] = {'summary': pull.title, 'repo': repo_name}
         return
 
     if pull.merged_by is not None:
@@ -529,6 +538,8 @@ effver_info = f"""napari follows [EffVer (Intended Effort Versioning)](https://e
 
 mentioned_pr_outside_sections = []
 
+automated_prs = highlights.pop(AUTOMATED_SECTION, {})
+
 print(effver_info, file=file_handle)
 
 for section, pull_request_dicts in highlights.items():
@@ -576,6 +587,29 @@ for section, pull_request_dicts in highlights.items():
             file=file_handle,
         )
     print('', file=file_handle)
+
+if automated_prs:
+    print(f'## {AUTOMATED_SECTION}\n', file=file_handle)
+    summary = (
+        f'{len(automated_prs)} automated pull requests'
+        if len(automated_prs) > 1
+        else 'one automated pull request'
+    )
+    print(
+        f'<details>\n<summary>{summary}</summary>\n',
+        file=file_handle,
+    )
+    for pr_info, pull_request_info in sorted(
+        automated_prs.items(), key=lambda x: x[0]
+    ):
+        repo_str = pull_request_info['repo']
+        repo_prefix = repo_str if repo_str != MAIN_REPO else ''
+        print(
+            f'- {pull_request_info["summary"]} ([{repo_prefix}#{pr_info.pr}]'
+            f'(https://{GH}/{GH_USER}/{repo_str}/pull/{pr_info.pr}))',
+            file=file_handle,
+        )
+    print('\n</details>\n', file=file_handle)
 
 
 for section_name, old_contributor_set in (
