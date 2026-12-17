@@ -68,7 +68,6 @@ REPO_DIR_NAME = 'project_repo'
 GH = os.environ.get('GH', 'github.com')
 GH_USER = os.environ.get('GH_USER', 'napari')
 GH_REPO = os.environ.get('GH_REPO', 'napari')
-GH_DOCS_REPO = os.environ.get('GH_REPO', 'docs')
 GH_TOKEN = os.environ.get('GH_TOKEN')
 
 _thread_local = threading.local()
