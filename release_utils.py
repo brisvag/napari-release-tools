@@ -160,11 +160,6 @@ def iter_pull_request(additional_query, user=GH_USER, repo=GH_REPO):
     iterable = get_github().search_issues(
         f'repo:{user}/{repo} is:pr sort:created-asc {additional_query}'
     )
-    print(
-        f'Found {iterable.totalCount} pull requests on query: {additional_query}'
-        f' for repo {user}/{repo}',
-        file=sys.stderr,
-    )
     from concurrent.futures import ThreadPoolExecutor
 
     with ThreadPoolExecutor(max_workers=10) as executor:
